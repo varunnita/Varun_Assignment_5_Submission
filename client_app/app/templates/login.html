@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Sign In | LeaveFlow{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center min-vh-75 py-5">
+  <div class="col-md-5 col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="brand-circle mx-auto mb-3">
+            <i class="bi bi-calendar2-check fs-3 text-primary"></i>
+          </div>
+          <h1 class="h4 fw-bold mb-1">Employee Leave Portal</h1>
+          <p class="text-muted small mb-0">Sign in to manage or review leave requests</p>
+        </div>
+
+        <div id="loginAlert" class="alert d-none" role="alert"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="mb-3">
+            <label for="email" class="form-label fw-medium">Work Email</label>
+            <input type="email" class="form-control" id="email" name="email" placeholder="name@company.com" required autocomplete="email">
+          </div>
+          <div class="mb-4">
+            <label for="password" class="form-label fw-medium">Password</label>
+            <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+          </div>
+          <button id="loginSubmitBtn" type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+            <span class="btn-label">Sign In</span>
+            <span class="spinner-border spinner-border-sm d-none ms-2" role="status" aria-hidden="true"></span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/login.js') }}"></script>
+{% endblock %}

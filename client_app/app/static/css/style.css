@@ -1,0 +1,29 @@
+/* Custom styles for LeaveFlow client application */
+
+.min-vh-75 {
+  min-height: 75vh;
+}
+
+.brand-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: rgba(13, 110, 253, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.summary-card {
+  transition: transform 0.15s ease-in-out;
+}
+
+.summary-card:hover {
+  transform: translateY(-2px);
+}
+
+.reason-cell {
+  max-width: 240px;
+  white-space: normal;
+  word-break: break-word;
+}

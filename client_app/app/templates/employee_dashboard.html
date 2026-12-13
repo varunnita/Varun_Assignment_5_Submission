@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}My Leave Dashboard | LeaveFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">My Leave Dashboard</h1>
+    <p class="text-muted mb-0">Submit leave requests and track approval status in real time.</p>
+  </div>
+  <button id="openCreateModalBtn" type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#leaveFormModal">
+    <i class="bi bi-plus-circle me-1"></i>New Leave Request
+  </button>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4" id="summaryCards">
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm h-100 summary-card">
+      <div class="card-body">
+        <div class="text-muted small">Total Requests</div>
+        <div class="fs-2 fw-bold text-dark" id="summaryTotal">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm h-100 summary-card border-start border-warning border-4">
+      <div class="card-body">
+        <div class="text-muted small">Pending</div>
+        <div class="fs-2 fw-bold text-warning" id="summaryPending">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm h-100 summary-card border-start border-success border-4">
+      <div class="card-body">
+        <div class="text-muted small">Approved</div>
+        <div class="fs-2 fw-bold text-success" id="summaryApproved">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm h-100 summary-card border-start border-danger border-4">
+      <div class="card-body">
+        <div class="text-muted small">Rejected</div>
+        <div class="fs-2 fw-bold text-danger" id="summaryRejected">0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filter & Table -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h2 class="h5 fw-semibold mb-0">My Leave Requests</h2>
+    <div class="d-flex align-items-center gap-2">
+      <select id="employeeStatusFilter" class="form-select form-select-sm" style="width: auto;">
+        <option value="">All Statuses</option>
+        <option value="Pending">Pending</option>
+        <option value="Approved">Approved</option>
+        <option value="Rejected">Rejected</option>
+      </select>
+      <button id="refreshEmployeeLeavesBtn" class="btn btn-outline-secondary btn-sm" type="button">
+        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+      </button>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div id="leavesLoading" class="text-center py-5 d-none">
+      <div class="spinner-border text-primary" role="status"></div>
+      <div class="text-muted small mt-2">Loading leave requests...</div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" id="employeeLeavesTable">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>Type</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Admin Comment</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="employeeLeavesBody"></tbody>
+      </table>
+    </div>
+    <div id="employeeEmptyState" class="text-center py-5 text-muted d-none">
+      <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+      No leave requests found. Click "New Leave Request" to submit one.
+    </div>
+  </div>
+</div>
+
+<!-- Create / Edit Leave Modal -->
+<div class="modal fade" id="leaveFormModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="leaveRequestForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="leaveModalTitle">New Leave Request</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="leaveFormAlert" class="alert d-none" role="alert"></div>
+          <input type="hidden" id="editLeaveId" value="">
+          <div class="mb-3">
+            <label for="leaveType" class="form-label fw-medium">Leave Type</label>
+            <select id="leaveType" class="form-select" required>
+              <option value="">Select leave type...</option>
+              <option value="Annual">Annual</option>
+              <option value="Sick">Sick</option>
+              <option value="Casual">Casual</option>
+              <option value="Unpaid">Unpaid</option>
+              <option value="Emergency">Emergency</option>
+            </select>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="startDate" class="form-label fw-medium">Start Date</label>
+              <input type="date" id="startDate" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label for="endDate" class="form-label fw-medium">End Date</label>
+              <input type="date" id="endDate" class="form-control" required>
+            </div>
+          </div>
+          <div class="mb-0">
+            <label for="reason" class="form-label fw-medium">Reason</label>
+            <textarea id="reason" class="form-control" rows="3" maxlength="1000" placeholder="Briefly describe the reason for leave..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+          <button id="saveLeaveBtn" type="submit" class="btn btn-primary">
+            <span class="btn-label">Submit Request</span>
+            <span class="spinner-border spinner-border-sm d-none ms-2" role="status"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel Confirmation Modal -->
+<div class="modal fade" id="cancelConfirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Cancel Request</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0">Are you sure you want to cancel leave request <strong id="cancelLeaveLabel"></strong>?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Keep</button>
+        <button id="confirmCancelBtn" type="button" class="btn btn-danger btn-sm">
+          <span class="btn-label">Cancel Request</span>
+          <span class="spinner-border spinner-border-sm d-none ms-1" role="status"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/employee.js') }}"></script>
+{% endblock %}
