@@ -1,0 +1,33 @@
+# Python & Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment & Secrets
+.env
+*.env
+!.env.example
+!api_app/.env.example
+!client_app/.env.example
+
+# Databases & Logs
+*.db
+*.sqlite
+*.sqlite3
+instance/
+logs/
+*.log
+*.log.*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

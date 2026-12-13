@@ -1,0 +1,2 @@
+-r api_app/requirements.txt
+-r client_app/requirements.txt
